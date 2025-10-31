@@ -1,26 +1,30 @@
-<<<<<<< HEAD
-# Hautlesbas
-=======
-TP1_SED
-FAIT PAR HOCINE ACHOUR
-420-337-AL_A25
-(DEBUT: MARDI 7 OCTOBRE)
-(FIN: LUNDI 13 OCTOBRE)
+> Oh tu as eu un petit souci de merge ?
 
-L'UTILISATION DE MAVEN:
+<<<<<<< HEAD
+
+=======
+
+# Hautlesbas
+- TP1_SED
+- FAIT PAR HOCINE ACHOUR
+- 420-337-AL_A25
+- (DEBUT: MARDI 7 OCTOBRE)
+- (FIN: LUNDI 13 OCTOBRE)
+
+## L'UTILISATION DE MAVEN:
 Maven gère le build et les dépendances via pom.xml.
 
-mvn -v                 # vérifier l’installation
-mvn clean compile      # compiler
-mvn test               # exécuter les tests (si présents)
-mvn package            # créer le JAR dans target/
+- `mvn -v`                 # vérifier l’installation
+- `mvn clean compile`      # compiler
+- `mvn test`               # exécuter les tests (si présents)
+- `mvn package`            # créer le JAR dans target/
 
 
 
-LANCER L'APPLICATION
+## LANCER L'APPLICATION
 Le serveur HTTP (Java com.sun.net.httpserver) démarre sur http://localhost:8080
 
-REQUETES (CHAUSSETTES)
+## REQUETES (CHAUSSETTES)
 | Méthode | Chemin                            | Description                            |
 | ------: | --------------------------------- | -------------------------------------- |
 |     GET | `/api/chaussettes`                | Lister toutes les chaussettes          |
@@ -49,4 +53,7 @@ EXEMPLE SCHEMA JSON(POST/PUT)
 {
 "ids": [1, 2, 3]
 }
+
+> Résoudre les conflits git, tu vas y arriver, je ne me fais pas de souci !
+
 >>>>>>> 859d5ae (Fin du tp1)

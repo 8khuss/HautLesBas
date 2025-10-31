@@ -10,7 +10,14 @@ import java.io.OutputStream;
 import java.nio.charset.StandardCharsets;
 import java.util.List;
 
+// Il y a du code commun qu'il est possible de factoriser ici -> DRY
 public class ControleurChaussette implements HttpHandler {
+
+    ServiceInventaire serviceInventaire;
+
+    public ControleurChaussette(ServiceInventaire serviceInventaire) {
+        this.serviceInventaire = serviceInventaire;
+    }
 
     @Override
     public void handle(HttpExchange echange) throws IOException {
@@ -94,7 +101,7 @@ public class ControleurChaussette implements HttpHandler {
             return;
         }
 
-        ServiceInventaire.ajouterChaussette(chaussette);
+        serviceInventaire.ajouterChaussette(chaussette);
         envoyerReponseTexte(echange, "Nouvelle chaussette ajoutée avec succès.", 201);
     }
 
@@ -114,14 +121,14 @@ public class ControleurChaussette implements HttpHandler {
             return;
         }
 
-        boolean ok = ServiceInventaire.modifierChaussette(identifiant, nouvelle);
+        boolean ok = serviceInventaire.modifierChaussette(identifiant, nouvelle);
         if (ok) envoyerReponseTexte(echange, "La chaussette a été modifiée avec succès.", 200);
         else    envoyerReponseTexte(echange, "Aucune chaussette trouvée pour l'identifiant " + identifiant, 404);
     }
 
     // DELETE: supprimer
     public void retirerChaussette(HttpExchange echange, int identifiant) throws IOException {
-        boolean ok = ServiceInventaire.supprimerChaussette(identifiant);
+        boolean ok = serviceInventaire.supprimerChaussette(identifiant);
         if (ok) {
             envoyerReponseTexte(echange, "La chaussette #" + identifiant + " a été supprimée.", 200);
         } else {
@@ -131,7 +138,7 @@ public class ControleurChaussette implements HttpHandler {
 
     // GET: lister
     public void afficherToutesLesChaussettes(HttpExchange echange) {
-        List<Chaussette> liste = ServiceInventaire.listerChaussettes();
+        List<Chaussette> liste = serviceInventaire.listerChaussettes();
         var mapper = new ObjectMapper();
 
         try {
@@ -149,7 +156,7 @@ public class ControleurChaussette implements HttpHandler {
 
     // GET: par id (le service renvoie une liste)
     public void afficherChaussette(HttpExchange echange, int identifiant) throws IOException {
-        List<Chaussette> trouvees = ServiceInventaire.rechercherChaussette(identifiant);
+        List<Chaussette> trouvees = serviceInventaire.rechercherChaussette(identifiant);
         var mapper = new ObjectMapper();
 
         if (trouvees.isEmpty()) {

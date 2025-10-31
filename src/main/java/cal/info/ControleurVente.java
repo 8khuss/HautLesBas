@@ -13,6 +13,12 @@ import java.util.Map;
 
 public class ControleurVente implements HttpHandler {
 
+    ServiceVente serviceVente;
+
+    public ControleurVente(ServiceInventaire serviceInventaire) {
+        this.serviceVente = new ServiceVente(serviceInventaire);
+    }
+
     @Override
     public void handle(HttpExchange echange) throws IOException {
         String methode = echange.getRequestMethod();
@@ -21,7 +27,7 @@ public class ControleurVente implements HttpHandler {
             case "GET": {
                 // lister toutes les ventes
                 var mapper = new ObjectMapper();
-                byte[] out = mapper.writeValueAsBytes(ServiceVente.listerVentes());
+                byte[] out = mapper.writeValueAsBytes(serviceVente.listerVentes());
                 echange.getResponseHeaders().set("Content-Type", "application/json; charset=UTF-8");
                 echange.sendResponseHeaders(200, out.length);
                 try (OutputStream os = echange.getResponseBody()) { os.write(out); }
@@ -29,6 +35,9 @@ public class ControleurVente implements HttpHandler {
             }
 
             case "POST": {
+
+                // Loin d'etre simple tout ça.
+
                 String path = echange.getRequestURI().getPath(); // /api/ventes  ou  /api/ventes/ajouter
                 if (path.endsWith("/ajouter")) {
                     // POST /api/ventes/ajouter?identifiant=ID
@@ -47,7 +56,7 @@ public class ControleurVente implements HttpHandler {
                     @SuppressWarnings("unchecked")
                     List<Integer> ids = (List<Integer>) body.get("ids");
 
-                    Vente v = ServiceVente.ajouterAVente(idVente, ids);
+                    Vente v = serviceVente.ajouterAVente(idVente, ids);
                     if (v == null) { envoyerReponseTexte(echange, "Opération impossible.", 400); }
                     else {
                         byte[] out = mapper.writeValueAsBytes(v);
@@ -64,7 +73,7 @@ public class ControleurVente implements HttpHandler {
                     @SuppressWarnings("unchecked")
                     List<Integer> ids = (List<Integer>) body.get("ids");
 
-                    Vente v = ServiceVente.creerVente(ids);
+                    Vente v = serviceVente.creerVente(ids);
                     if (v == null) { envoyerReponseTexte(echange, "IDs invalides.", 400); }
                     else {
                         byte[] out = mapper.writeValueAsBytes(v);
@@ -86,7 +95,7 @@ public class ControleurVente implements HttpHandler {
                 int idVente = parseId(params);
                 if (idVente < 0) { envoyerReponseTexte(echange, "Identifiant invalide.", 400); break; }
 
-                boolean ok = ServiceVente.annulerVente(idVente);
+                boolean ok = serviceVente.annulerVente(idVente);
                 if (ok) echange.sendResponseHeaders(204, -1);
                 else    envoyerReponseTexte(echange, "Vente introuvable.", 404);
                 break;

@@ -6,28 +6,38 @@ import java.util.List;
 
 public class ServiceVente {
 
-    private static final List<Vente> ventes = new ArrayList<>();
-    private static int seq = 1;
+    public ServiceVente(ServiceInventaire serviceInventaire) {
+        this.serviceInventaire = serviceInventaire;
+    }
 
-    public static List<Vente> listerVentes() {
+    ServiceInventaire serviceInventaire;
+    private final List<Vente> ventes = new ArrayList<>();
+    private int seq = 1;
+
+    public List<Vente> listerVentes() {
         return new ArrayList<>(ventes);
     }
 
     // Créer une vente à partir d'une liste d'ids de chaussettes
-    public static Vente creerVente(List<Integer> ids) {
+    public Vente creerVente(List<Integer> ids) {
         if (ids == null || ids.isEmpty()) return null;
 
+        // Good !
         List<Chaussette> prises = new ArrayList<>();
         for (int id : ids) {
-            Chaussette c = ServiceInventaire.retirerParId(id);
+            Chaussette c = serviceInventaire.retirerParId(id);
             if (c == null) {
                 // rollback
-                for (Chaussette r : prises) ServiceInventaire.remettre(r);
+
+                // Tes noms de variables s'il te plait, il faut qu'ils soient porteur de sens !
+                // avec c et r et v et xyz comment veux tu que quelqun ait envie de maintenir ton code
+                for (Chaussette r : prises) serviceInventaire.remettre(r);
                 return null;
             }
             prises.add(c);
         }
 
+        // Tant qu'à y etre,
         Vente v = new Vente(seq++);
         for (Chaussette c : prises) v.ajouterChaussette(c);
         ventes.add(v);
@@ -35,16 +45,16 @@ public class ServiceVente {
     }
 
     // Ajouter des chaussettes à une vente existante
-    public static Vente ajouterAVente(int idVente, List<Integer> ids) {
+    public Vente ajouterAVente(int idVente, List<Integer> ids) {
         Vente v = trouverParId(idVente);
         if (v == null || ids == null || ids.isEmpty()) return null;
 
         List<Chaussette> prises = new ArrayList<>();
         for (int id : ids) {
-            Chaussette c = ServiceInventaire.retirerParId(id);
+            Chaussette c = serviceInventaire.retirerParId(id);
             if (c == null) {
                 // rollback local
-                for (Chaussette r : prises) ServiceInventaire.remettre(r);
+                for (Chaussette r : prises) serviceInventaire.remettre(r);
                 return null;
             }
             prises.add(c);
@@ -54,12 +64,12 @@ public class ServiceVente {
     }
 
     // Annuler une vente (remet les chaussettes dans l'inventaire)
-    public static boolean annulerVente(int id) {
+    public boolean annulerVente(int id) {
         Iterator<Vente> it = ventes.iterator();
         while (it.hasNext()) {
             Vente v = it.next();
             if (v.getIdentifiant() == id) {
-                for (Chaussette c : v.getChaussettes()) ServiceInventaire.remettre(c);
+                for (Chaussette c : v.getChaussettes()) serviceInventaire.remettre(c);
                 it.remove();
                 return true;
             }
@@ -67,7 +77,7 @@ public class ServiceVente {
         return false;
     }
 
-    public static Vente trouverParId(int id) {
+    public Vente trouverParId(int id) {
         for (Vente v : ventes) if (v.getIdentifiant() == id) return v;
         return null;
     }
